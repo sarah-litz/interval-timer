@@ -13,6 +13,11 @@ type IntervalRowProps = {
   onSaveEdit: (interval: Interval) => void;
 };
 
+type IntervalsProps = {
+  intervals: Interval[];
+  setIntervals: React.Dispatch<React.SetStateAction<Interval[]>>
+}
+
 function IntervalRow({ interval, handleDeleteInterval, onSaveEdit }: IntervalRowProps) {
 
   const [isEditing, setIsEditing] = useState<boolean>(false)
@@ -39,7 +44,7 @@ function IntervalRow({ interval, handleDeleteInterval, onSaveEdit }: IntervalRow
       setDraftIntervalEffort(interval.effort);
       setIsEditing(true);
   }
-  
+
 
   if (isEditing) {
     return (
@@ -85,12 +90,11 @@ function IntervalRow({ interval, handleDeleteInterval, onSaveEdit }: IntervalRow
 }
 
 
-export default function PlanBuilder() {
+export default function PlanBuilder({intervals, setIntervals}: IntervalsProps) {
   
   const [intervalLabel, setIntervalLabel] = useState('')
   const [intervalTime, setIntervalTime] = useState<number>(0.0)
   const [intervalEffort, setIntervalEffort] = useState<Effort>("easy")
-  const [intervals, setIntervals] = useState<Interval[]>([])
   
   function handleDeleteInterval( idToRemove: string ){ 
     const newIntervals = (prevItems: Interval[]) => prevItems.filter((item: Interval) => item.id !== idToRemove)
@@ -106,9 +110,10 @@ export default function PlanBuilder() {
       e.preventDefault()
 
       const seconds = Number(intervalTime)
-      if (Number.isNaN(seconds) || seconds <= 0 || intervalLabel.trim() == "") return;
+      const label = intervalLabel.trim()
+      if (Number.isNaN(seconds) || seconds <= 0 || label == "") return;
 
-      setIntervals([...intervals, {id: crypto.randomUUID(), label: intervalLabel, seconds:intervalTime, effort:intervalEffort}])
+      setIntervals([...intervals, {id: crypto.randomUUID(), label: label, seconds:seconds, effort:intervalEffort}])
     
       setIntervalLabel("");
       setIntervalTime(0.0);
